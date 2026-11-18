@@ -77,7 +77,7 @@ def test_failed_downloads_read_as_one_plain_sentence():
     assert "não está disponível" in web.friendly_error("ERROR: [youtube] abc: Video unavailable", True)
     bot = "ERROR: [youtube] abc: Sign in to confirm you're not a bot. Use --cookies"
     assert web.friendly_error(bot, True).startswith("O YouTube bloqueou")
-    assert "20 minutes" in web.friendly_error("video too long or live (limit 20 min)", False)
+    assert "10 minutes" in web.friendly_error("video too long or live (limit 10 min)", False)
     odd = web.friendly_error("Traceback /app/src/observatory/x.py line 3", False)
     assert "/app" not in odd and odd.startswith("We could not analyze")
 

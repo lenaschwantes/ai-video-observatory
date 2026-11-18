@@ -70,6 +70,13 @@ def render(page: DocPage) -> tuple[str, list[dict]] | None:
             toc.append({"level": int(tok.tag[1]), "text": text, "id": anchor})
         if tok.type == "inline" and tok.children:
             for child in tok.children:
+                if child.type == "image":
+                    # images that live in the app's static folder are served by the site itself
+                    src = child.attrGet("src") or ""
+                    marker = "src/observatory/detect/static/"
+                    if marker in src:
+                        child.attrSet("src", "/static/" + src.split(marker, 1)[1])
+                        child.attrSet("style", "max-width:100%; height:auto; border-radius:6px")
                 if child.type == "link_open":
                     child.attrSet("href", _rewrite(child.attrGet("href") or ""))
                     if (child.attrGet("href") or "").startswith("http"):

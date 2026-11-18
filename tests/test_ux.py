@@ -149,3 +149,10 @@ def test_site_icons_are_served(client):
     page = client.get("/").text
     for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png"):
         assert f"/static/{name}" in page and client.get(f"/static/{name}").status_code == 200
+
+
+def test_limits_are_told_before_and_long_videos_get_a_caveat(client, monkeypatch):
+    monkeypatch.setattr(web, "host_provider", lambda: "groq")
+    assert "de até 3 minutos. Aceita até 10." in client.get("/?lang=pt").text
+    from observatory.detect import fetch
+    assert fetch.MAX_SECONDS == 600 and "10 minutos" in web.friendly_error("video too long or live (limit 10 min)", True)

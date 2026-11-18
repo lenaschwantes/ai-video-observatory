@@ -28,7 +28,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from observatory.detect import docs, i18n
-from observatory.detect.fetch import MAX_BYTES, VIDEO_SUFFIXES, FetchError, check_url
+from observatory.detect.fetch import LONG_SECONDS, MAX_BYTES, MAX_SECONDS, VIDEO_SUFFIXES, FetchError, check_url
 from observatory.detect.models import Report
 from observatory.detect.pipeline import AI_THRESHOLD, HUMAN_THRESHOLD, analyze, analyze_file, load_report
 from observatory.detect.vision import (
@@ -107,6 +107,8 @@ templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.globals |= {
     "repo_url": REPO_URL,
     "ai_threshold": AI_THRESHOLD,
+    "max_minutes": MAX_SECONDS // 60,
+    "long_minutes": LONG_SECONDS // 60,
     "human_threshold": HUMAN_THRESHOLD,
 }
 
@@ -436,8 +438,8 @@ def _run(url: str, upload: Path | None, **kwargs) -> Report:
 
 
 _ERRORS = [  # (words in the technical message, PT, EN)
-    (("too long or live",), "Esse vídeo é longo demais ou é uma transmissão ao vivo. Tente um vídeo de até 20 minutos.",
-     "This video is too long or a live stream. Try a video up to 20 minutes."),
+    (("too long or live",), f"Esse vídeo é longo demais ou é uma transmissão ao vivo. Tente um vídeo de até {MAX_SECONDS // 60} minutos.",
+     f"This video is too long or a live stream. Try a video up to {MAX_SECONDS // 60} minutes."),
     (("larger than", "max_filesize", "file is larger"), "Esse vídeo é grande demais para analisar aqui.",
      "This video is too large to analyze here."),
     (("not a bot", "confirm you"),
@@ -696,6 +698,7 @@ def show_report(request: Request, slug: str):
         })
     return render(request, "report.html", {"r": report, "marks": marks, "duration": duration,
                                            "embed_id": youtube_embed_id(report.video),
+                                           "long_video": (report.video.duration or 0) > LONG_SECONDS,
                                            # visitor analyses are not curated: keep them out of search engines
                                            "noindex": slug not in example_slugs()})
 

@@ -1,24 +1,44 @@
 # AI Video Observatory
 
-**An open test of AI-video detectors, commercial and open, with Brazilian content and one priority: never accuse a real video.**
+**Paste a video link and see whether it looks AI-generated, with the evidence. Built to say "can't tell" rather than accuse a real video.**
 
-Commercial detectors advertise 98%+ accuracy, but the numbers come from the vendors themselves, and independent tests have caught them flagging real footage as fake. This project measures them in the open:
+**[Try the live demo](https://ai-video-observatory-140239038096.us-central1.run.app)** · [Project site](https://lenaschwantes.github.io/ai-video-observatory/) · Portuguese by default, English with `?lang=en`
 
-1. **[Benchmarks](docs/benchmarks.md)**: commercial detectors (Sightengine, Hive) and general vision models (Groq, Claude, GPT, Gemini) scored on the same labelled videos, global and Brazilian, with real videos wrongly flagged as AI as the headline number.
-2. **Analyzer**: paste a link and get an estimate with the evidence behind it, combining several independent signals and saying *inconclusive* instead of guessing.
+![A report: 84% likely AI, with the frames that led to it](src/observatory/detect/static/og-en.jpg)
 
-> Status: **working, early.** The labelled set is small and the analyzer's weights are not yet fitted to it; see the roadmap. Treat results as a triage aid, never as proof.
+## Why it exists
 
-The website (Portuguese by default, English with `?lang=en`) has the ranking, the analyzer, the method and this documentation at `/docs`, read straight from the files in this repository. A static copy without the analyzer is published on GitHub Pages (see [Documentation site](#documentation-site)).
+AI-video detectors advertise 98%+ accuracy, but the numbers come from the vendors, and independent tests have caught them flagging real footage as fake. A wrong "this is AI" harms a real person. This project does two things about it:
+
+1. **An analyzer anyone can use.** Paste a YouTube, TikTok, Instagram or X link and get a probability, a verdict in plain language and the moments of the video behind it.
+2. **An open benchmark.** Commercial detectors and general vision models scored on the same labelled videos, Brazilian content included, with *real videos wrongly called AI* as the headline number. See [Benchmarks](#benchmarks).
+
+> Status: working and deployed. The labelled set is small (63 videos) and the signal weights are not yet fitted to it. Treat results as a triage aid, never as proof.
+
+## What I built, and the decisions behind it
+
+| Decision | Why |
+|---|---|
+| **Seven weak signals instead of one model** | Each fails differently. Combining them as log-likelihood ratios, and showing each one, beats a single black-box score. |
+| **"Can't tell" is a first-class answer** | Between 25% and 75% the verdict is *inconclusive*. The tool stays quiet when the evidence is thin. |
+| **Signals are kept only if they separate real from AI** | On labelled clips, "crisp text means a real camera" and "unreadable text means AI" both failed, so they were dropped or left unscored. The motion signal is capped until the benchmark calibrates it. |
+| **Every claim points at a frame** | Findings carry a timestamp, and the cited frames are kept in the report. |
+| **A public tool is an attack surface** | Downloads restricted to four platforms' extractors, a 10-minute cap, per-visitor and global daily limits, only curated examples on the home page, visitor reports not indexed, a content security policy, keys never stored. |
+| **Free to run** | Cloud Run scales to zero, the vision model runs on a free tier, OCR and optical flow run on CPU. |
+
+Stack: Python, FastAPI, Pydantic, yt-dlp, OpenCV, PySceneDetect, RapidOCR (ONNX), C2PA, d3, htmx, Docker, Google Cloud Run, GitHub Actions and Pages. Over 130 tests, none of which touch the network.
 
 ## What it checks
 
 | Signal | How | Strength |
 |---|---|---|
-| **Platform AI label** | YouTube's `containsSyntheticMedia` declaration via the Data API | Strong when present, often absent |
+| **Platform AI label** | YouTube's `containsSyntheticMedia` declaration via the Data API | Strong when present, rarely exposed |
 | **Content credentials** | C2PA manifest in the file (`c2pa-python`): AI vs camera digital source type | Very strong, usually stripped on re-encode |
 | **Caption and tags** | Explicit statements ("made with AI", `#aigenerated`) and generator names | Weak to medium, cheap |
-| **Visual analysis** | Keyframes (one per scene, PySceneDetect) inspected by a multimodal model that must cite frame-level evidence, written in the reader's language. Runs on Groq (open-weight, free tier; frames in batches of 3), Claude, GPT or Gemini, on the host's key or the visitor's own | Medium, explains itself |
+| **File fingerprint** | Generator and camera tags in the container; standard generator clip lengths (5, 6, 8, 10 s) | Strong for original files, weak after a platform re-encode |
+| **Watermarks in the frames** | A generator's name in a corner of the picture, read by local OCR (RapidOCR) | Strong when present |
+| **Motion consistency** | Optical flow between frames 0.1 s apart: how much of the change motion does not explain | Experimental, capped at ±0.6 |
+| **Visual analysis** | Keyframes (one per scene) inspected by a multimodal model that must cite frame-level evidence, in the reader's language. Runs on Groq (open weights, free tier), Claude, GPT or Gemini | Medium, explains itself |
 
 Each signal contributes a log-likelihood ratio. The score is `sigmoid(bias + Σ weight × llr)`, with versioned weights (`weights/`; v0 is the hand-set start, every weight 1), and the verdict is *likely AI* at 75% or more, *likely not AI* at 25% or less, and *inconclusive* in between or when nothing informative was found. Each report records the weights version that produced it.
 
@@ -46,7 +66,7 @@ observatory analyze ./clip.mp4                               # or a local file
 observatory serve                                            # web UI at http://127.0.0.1:8000
 ```
 
-Without a key the visual signal is skipped and the other three still run.
+Without a key the visual signal is skipped and the other six still run.
 
 ### Three ways to run it
 
@@ -83,6 +103,7 @@ The dataset has a Brazilian subset (`region=br`): AI clips by Brazilian creators
 Everything above runs on free tiers; it only takes longer. `--provider free` uses the providers that have one: Groq and Gemini (vision models), Sightengine and Hive via NVIDIA (detectors). Claude and OpenAI are paid and are skipped.
 
 ```bash
+VISION_BATCH_PAUSE=62 observatory bench run --provider groq --pace 62   # Groq's free tier: 8k tokens a minute and 200k a day, about 10 videos a day
 observatory bench run --provider free --pace 3        # 3 s between calls for per-minute limits
 observatory bench status                              # scored / failed / left per results file, tokens per call
 ```
@@ -162,29 +183,15 @@ The site's `/docs` pages render `README.md` and `docs/benchmarks.md` from the re
 
 ## Deploy
 
-The `Dockerfile` runs the web UI on port 7860 and works unchanged on Hugging Face Spaces (Docker SDK), Render or Fly. Set `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`) as a secret. Every public analysis costs a model call, so live analysis is rate limited (`LIVE_LIMIT_PER_IP`, `LIVE_LIMIT_PER_DAY`) and can be switched off with `ALLOW_LIVE=0`, in which case the site serves the reports in `examples/reports/`.
+The `Dockerfile` runs the web UI on port 7860. The public demo runs on **Google Cloud Run**: `scripts/deploy_cloudrun.ps1` builds from source, reads the keys from Secret Manager, keeps one instance at most and scales to zero when idle. It also works on Render or Fly; set `GROQ_API_KEY` (or `ANTHROPIC_API_KEY`) as a secret. Every public analysis costs a model call, so live analysis is rate limited (`LIVE_LIMIT_PER_IP`, `LIVE_LIMIT_PER_DAY`) and can be switched off with `ALLOW_LIVE=0`, in which case the site serves the reports in `examples/reports/`.
 
 Visitors can also **bring their own key** (Groq, Anthropic, OpenAI or Gemini) in the analyzer form. The visual check then runs on their account, so live analysis stays available even with `ALLOW_LIVE=0`, under its own limit (`BYOK_LIMIT_PER_IP`, default 20/day; `ALLOW_BYOK=0` turns it off). The key is used for that one analysis and kept only in memory: it is never written to disk or logs, never returned in a response, and scrubbed from error messages (tested in `tests/test_web.py`). Serve the site over HTTPS.
 
-**Instagram and X** links work, but both often demand a login even for public Reels, and blocks server IPs more than home ones. When it does, the analyzer says so plainly. To get past it, set `YTDLP_COOKIES` to a `cookies.txt` exported from a *secondary* account (accounts used this way can be blocked; `cookies*.txt` is git-ignored).
+**YouTube** blocks downloads from cloud servers with a bot check; the deployment passes cookies of a secondary account (`YTDLP_COOKIES`) and solves the JavaScript challenge with Deno. **Instagram and X** links work, but both often demand a login even for public Reels, and block server IPs more than home ones. When it does, the analyzer says so plainly. To get past it, set `YTDLP_COOKIES` to a `cookies.txt` exported from a *secondary* account (accounts used this way can be blocked; `cookies*.txt` is git-ignored).
 
 **Local files** (mp4, mov, m4v, webm, mkv, up to 200 MB) can be uploaded in the web form or passed to the CLI. There is no caption or platform label to read, so the estimate rests on the frames and on content credentials, which an original file is far more likely to still carry than a re-encoded post. Uploads are deleted right after analysis; the report is keyed by a hash of the file, is never listed on the home page and asks search engines not to index it. Uploads are **off in the Docker image** (`ALLOW_UPLOAD=0`) so a public deployment does not host third-party video; set `ALLOW_UPLOAD=1` to turn them on.
 
 Downloads from cloud servers are sometimes blocked by the platforms. When that happens the site says so; running locally always works.
-
-## Design decisions
-
-| Decision | Why |
-|---|---|
-| **Several weak signals, not one model** | Each signal fails differently. Combining them, and showing each one, beats a single black-box score. |
-| **"Inconclusive" is a first-class answer** | A false "AI" verdict harms a real creator. The thresholds keep the tool quiet when evidence is thin. |
-| **Evidence must point at a frame** | The visual check returns findings tied to a frame index and timestamp, and those frames are kept in the report. |
-| **The model's confidence is shrunk** | Its log-odds are multiplied by 0.8, so an uncalibrated judge cannot dominate the stronger signals. |
-| **Videos are deleted after analysis** | Only the report and the frames cited as evidence are kept. |
-| **Reports are cached by video** | Re-analyzing the same link costs nothing and returns the same answer. |
-| **Uploads stay private** | Reports of uploaded files are never listed and are not indexed; uploads are off in the public image. |
-| **Visitor keys never persist** | A key pasted in the form lives in memory for one analysis and is scrubbed from errors. |
-| **Weights are versioned** | Every report says which weights produced it, and a new version must not accuse more real videos. |
 
 ## Also in this repository: the trend pipeline
 
@@ -210,6 +217,7 @@ Live TikTok collection through the unofficial client is currently blocked by bot
 - [x] **Open benchmark**: commercial detectors and vision models on the same frames, Brazilian subset, 95% intervals, recall with no real video accused.
 - [x] **Robustness to re-compression**: noise floor, paired bootstrap, McNemar, alignment check, leakage check.
 - [x] **Website**: Portuguese/English, accessible charts, live progress, visitor keys, private uploads, docs inside the site.
+- [x] **Deployed**: Cloud Run with secrets, cookies for YouTube, security headers, per-visitor limits behind the proxy.
 - [ ] **Learning from use**: refit with champion/challenger, vote button, public version history (groundwork done).
 - [ ] **v1, trustworthy**: hand-labelled evaluation set (Label Studio) plus a public benchmark (GenVidBench); fit the signal weights; calibration curve; publish accuracy and where it fails.
 - [ ] **v1, honest uncertainty**: conformal prediction (MAPIE) so "inconclusive" comes with a guaranteed error rate.

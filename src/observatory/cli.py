@@ -135,7 +135,7 @@ def cmd_bench(args: argparse.Namespace) -> int:
                     print(f"== {name} / {model}" + (f" @ {variant}" if variant else "") + (f" (run {repeat})" if repeat > 1 else ""))
                     try:
                         runner.run(name, model, rows, retry_errors=args.retry_errors, assess_with=detectors.assess_with,
-                                   variant=variant, repeat=repeat, pace=args.pace)
+                                   variant=variant, repeat=repeat, pace=args.pace, max_videos=args.max_videos)
                     except runner.QuotaReached as exc:
                         print(f"[stop] {exc}")
                         stopped.append(name)
@@ -150,7 +150,7 @@ def cmd_bench(args: argparse.Namespace) -> int:
                 print(f"== {name} / {model}" + (f" @ {variant}" if variant else "") + (f" (run {repeat})" if repeat > 1 else ""))
                 try:
                     runner.run(name, model, rows, retry_errors=args.retry_errors, variant=variant, repeat=repeat,
-                               pace=args.pace)
+                               pace=args.pace, max_videos=args.max_videos)
                 except runner.QuotaReached as exc:
                     print(f"[stop] {exc}")
                     stopped.append(name)
@@ -215,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--variants", help="prepare: re-encoded versions to build (comma list, or all)")
     p.add_argument("--variant", help="run: score a re-encoded version (ref, crf28, 720p-crf35, or all)")
     p.add_argument("--repeat", type=int, default=1, help="run: run number, for the noise floor (ref twice)")
+    p.add_argument("--max-videos", type=int, default=0,
+                   help="run: stop after scoring this many new videos (share a daily free quota)")
     p.add_argument("--pace", type=float, default=0.0,
                    help="run: seconds between calls, for free tiers' per-minute limits (e.g. 3)")
     p.set_defaults(func=cmd_bench)

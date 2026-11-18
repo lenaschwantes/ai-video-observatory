@@ -110,7 +110,7 @@ class QuotaReached(RuntimeError):
 
 def run(provider: str, model: str, rows: list[dict], cache: Path = CACHE, results: Path = RESULTS,
         retry_errors: bool = False, assess_with=None, variant: str | None = None, repeat: int = 1,
-        pace: float = 0.0, sleep=None) -> Path:
+        pace: float = 0.0, sleep=None, max_videos: int = 0) -> Path:
     """`variant` reads frames from eval/cache/<id>@<variant>; `repeat` > 1 runs
     the same frames again into a separate file (the noise floor).
 
@@ -118,7 +118,8 @@ def run(provider: str, model: str, rows: list[dict], cache: Path = CACHE, result
     limits). When the provider still answers 429 or "quota" after its own
     retries (usually a daily cap), the run stops cleanly and raises
     QuotaReached; nothing is written for that row, so running the same
-    command later resumes exactly there."""
+    command later resumes exactly there. `max_videos` stops after that many
+    new videos, so a daily run can leave part of a shared quota to others."""
     import time
 
     sleep = sleep or time.sleep
@@ -134,6 +135,8 @@ def run(provider: str, model: str, rows: list[dict], cache: Path = CACHE, result
         path.write_text("".join(json.dumps(r) + "\n" for r in previous), encoding="utf-8")
 
     todo = [r for r in rows if r["id"] not in done]
+    if max_videos:
+        todo = todo[:max_videos]
     first = True
     for n, row in enumerate(todo, 1):
         key = f"{row['id']}@{variant}" if variant else row["id"]

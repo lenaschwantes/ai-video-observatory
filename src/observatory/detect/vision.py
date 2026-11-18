@@ -89,7 +89,10 @@ class ProviderSpec:
 
 
 PROVIDERS: dict[str, ProviderSpec] = {
-    "groq": ProviderSpec(("GROQ_API_KEY",), "GROQ_VISION_MODEL", "qwen/qwen3.8-27b", 3),
+    # Frames per request (GROQ_MAX_IMAGES). Groq's free tier allows 8k tokens a
+    # minute and 200k a day on this model; its limiter counts about 6.7k for a
+    # three-frame call, so one video costs roughly 20k: about 10 videos a day.
+    "groq": ProviderSpec(("GROQ_API_KEY",), "GROQ_VISION_MODEL", "qwen/qwen3.8-27b", int(os.environ.get("GROQ_MAX_IMAGES", "3"))),
     "anthropic": ProviderSpec(("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"), "OBSERVATORY_MODEL", "claude-opus-5-5", None),
     # No defaults: model names change often, set the one you want to test.
     "openai": ProviderSpec(("OPENAI_API_KEY",), "OPENAI_VISION_MODEL", None, None),
@@ -283,7 +286,12 @@ def assess_with(name: str, model: str, frames: list[Frame], frame_dir: Path,
     limit = PROVIDERS[name].max_images or len(frames)
     batches = [frames[i : i + limit] for i in range(0, len(frames), limit)]
     usage, results = Usage(), []
-    for batch in batches:
+    # Free tiers cap tokens per minute and one batch of frames can use the whole
+    # minute (Groq: 8k TPM, ~8k per call). VISION_BATCH_PAUSE spaces the batches.
+    pause = float(os.environ.get("VISION_BATCH_PAUSE", "0"))
+    for n, batch in enumerate(batches):
+        if pause and n:
+            time.sleep(pause)
         start = time.perf_counter()
         result, u = call(model, batch, frame_dir, api_key=api_key, language=language)
         u.seconds = time.perf_counter() - start

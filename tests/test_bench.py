@@ -159,3 +159,18 @@ def test_run_stops_on_quota_without_recording_and_resumes(tmp_path):
 
     (st,) = runner.status(rows, tmp_path / "results")
     assert (st["scored"], st["failed"], st["left"], st["tokens_per_call"]) == (4, 0, 0, 120)
+
+
+def test_max_videos_stops_a_run_early(tmp_path):
+    from observatory.bench import runner
+    rows = [{"id": f"v{i}", "label": "ai"} for i in range(5)]
+    for r in rows:
+        d = tmp_path / "cache" / r["id"]; d.mkdir(parents=True)
+        runner._frames_file(r["id"], tmp_path / "cache").write_text(
+            '{"frames": [{"index": 0, "timestamp": 0.5, "file": "frame_00.jpg"}]}', encoding="utf-8")
+    from observatory.detect.vision import Usage, VisualAssessment
+    fake = lambda *a, **k: (VisualAssessment(ai_likelihood=0.7, findings=[], summary=""), Usage(1, 1, 1))
+    path = runner.run("groq", "m", rows, cache=tmp_path / "cache", results=tmp_path / "res", assess_with=fake, max_videos=2)
+    assert len(path.read_text().splitlines()) == 2
+    runner.run("groq", "m", rows, cache=tmp_path / "cache", results=tmp_path / "res", assess_with=fake, max_videos=2)
+    assert len(path.read_text().splitlines()) == 4  # the next run resumes where the last stopped

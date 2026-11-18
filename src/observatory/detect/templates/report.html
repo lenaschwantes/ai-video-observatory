@@ -28,6 +28,7 @@
   .frame figcaption .txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   /* the verdict is the page's headline, not a box: a colored rule above it */
   .verdict-hero { border-top: 3px solid var(--muted); padding-top: 18px; }
+  .long-note { margin: 12px 0 0; padding-left: 12px; border-left: 3px solid var(--highlight); font-size: var(--fs-sm); color: var(--ink-2); }
   .vlabel.big { font-size: var(--fs-md); } .vlabel.big b { font-size: var(--fs-2xl); }
   .pbar { margin-bottom: 8px; }
   .verdict-hero.likely_ai { border-top-color: var(--ai); } .verdict-hero.likely_human { border-top-color: var(--human); }
@@ -74,6 +75,7 @@
       <span class="vlabel big {{ r.verdict.value }}" aria-label="{{ t('chance', p=p) }}"><b>{{ p }}%</b> · {{ (t('verdict_' ~ r.verdict.value)[:1] | lower) ~ t('verdict_' ~ r.verdict.value)[1:] }}</span>
       <h1 style="font-size:clamp(1.8rem,3.4vw,2.4rem); margin:14px 0 10px">{{ t('verdict_sentence_' ~ r.verdict.value) }}</h1>
       <p class="dek" style="margin:0">{{ t('verdict_explain_' ~ r.verdict.value) }}</p>
+      {% if long_video %}<p class="long-note">{{ t('long_note', n=(r.frames | length) or 8) }}</p>{% endif %}
       <div class="pbar" role="img" aria-label="{{ t('chance', p=p) }}">
         <div class="zones">
           <div class="z-h" style="width:{{ (human_threshold * 100) | int }}%"></div>

@@ -15,7 +15,9 @@ from observatory.detect.models import VideoInfo
 ALLOWED_HOSTS = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "x.com", "twitter.com")
 VIDEO_SUFFIXES = (".mp4", ".mov", ".m4v", ".webm", ".mkv")
 MAX_BYTES = 200 * 1024 * 1024
-MAX_SECONDS = int(os.environ.get("MAX_VIDEO_SECONDS", "1200"))
+# Ten minutes: at most 8 scenes are inspected, so longer videos are barely sampled.
+MAX_SECONDS = int(os.environ.get("MAX_VIDEO_SECONDS", "600"))
+LONG_SECONDS = 180  # above this, the report warns that short AI passages may be missed
 # Only the extractors of the platforms above. Without this, a post whose card
 # points elsewhere could make yt-dlp's generic extractor fetch any address.
 EXTRACTORS = ["youtube", "YoutubeYtBe", "TikTok", "vm.tiktok", "Instagram", "twitter"]

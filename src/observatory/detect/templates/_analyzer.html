@@ -62,7 +62,7 @@
     <div class="examples"><span class="muted">{{ t('examples') }}</span>
       {% for ex in examples %}<button type="button" data-example="{{ ex.url }}">{{ ex[lang] }}</button>{% endfor %}
     </div>
-    <p class="trust">{{ t('home_trust') }}</p>
+    <p class="trust">{{ t('home_limits', best=long_minutes, max=max_minutes) }} {{ t('home_trust') }}</p>
   </form>
   <script>
     document.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => {
@@ -87,7 +87,7 @@
     <div class="examples"><span class="muted">{{ t('examples') }}</span>
       {% for ex in examples %}<button type="button" data-example="{{ ex.url }}">{{ ex[lang] }}</button>{% endfor %}
     </div>
-    <p class="trust">{{ t('home_trust') }}</p>
+    <p class="trust">{{ t('home_limits', best=long_minutes, max=max_minutes) }} {{ t('home_trust') }}</p>
 
     {% if not host_vision %}
     <div class="partial" id="partial-note">{{ t('partial_note') }} <button type="button" class="linkish" data-open="key">{{ t('partial_cta') }}</button></div>
