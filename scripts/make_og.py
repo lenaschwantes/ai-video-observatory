@@ -31,12 +31,12 @@ COPY = {
            "sub": "Cole o link e veja em cerca de\num minuto, com as provas.", "brand": "Observatório.IA",
            "paste": "Cole o link do vídeo", "button": "Verificar", "label": "EXEMPLO REAL",
            "verdict": "Provavelmente feito\ncom IA",
-           "clue": "Texto do relógio sai amassado"},
+           "clue": "Bordas do relógio recortadas"},
     "en": {"kicker": "FREE · NO SIGN-UP", "headline": "Was this video\nmade with AI?",
            "sub": "Paste the link and see in about\na minute, with the proof.", "brand": "Observatory.AI",
            "paste": "Paste the video link", "button": "Check", "label": "REAL EXAMPLE",
            "verdict": "Likely made\nwith AI",
-           "clue": "Text on the clock is squashed"},
+           "clue": "Clock edges cut out unnaturally"},
 }
 
 
@@ -77,14 +77,14 @@ def card(c: dict) -> Image.Image:
     frame = ImageOps.fit(Image.open(FRAME).convert("RGB"), (w - 4, 216))
     im.paste(frame, (2, 50))
     d.rounded_rectangle((w - 118, 196, w - 18, 250), radius=12, fill=AI)
-    d.text((w - 68, 223), "84%", font=sans(32, True), fill="#ffffff", anchor="mm")
+    d.text((w - 68, 223), "96%", font=sans(32, True), fill="#ffffff", anchor="mm")
     y = 286
     d.multiline_text((22, y), c["verdict"], font=serif(30), fill=INK, spacing=4)
     by = y + 92
     d.rounded_rectangle((22, by, 22 + 89, by + 8), radius=4, fill=HUMAN_WASH)
     d.rectangle((113, by, 113 + 176, by + 8), fill=MID)
     d.rounded_rectangle((291, by, w - 22, by + 8), radius=4, fill=AI_WASH)
-    mx = 22 + int(0.84 * (w - 44))
+    mx = 22 + int(0.96 * (w - 44))
     d.rounded_rectangle((mx - 2, by - 6, mx + 2, by + 14), radius=2, fill=INK)
     d.rounded_rectangle((22, by + 30, 82, by + 56), radius=7, fill=AI_WASH)
     d.text((52, by + 43), "21.5s", font=sans(15, True), fill=AI, anchor="mm")

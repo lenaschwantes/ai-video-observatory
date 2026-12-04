@@ -4,7 +4,7 @@
 
 **[Try the live demo](https://ai-video-observatory-140239038096.us-central1.run.app)** · [Project site](https://lenaschwantes.github.io/ai-video-observatory/) · Portuguese by default, English with `?lang=en`
 
-![A report: 84% likely AI, with the frames that led to it](src/observatory/detect/static/og-en.jpg)
+![A report: 96% likely AI, with the frames that led to it](src/observatory/detect/static/og-en.jpg)
 
 ## Why it exists
 

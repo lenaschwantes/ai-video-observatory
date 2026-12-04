@@ -14,9 +14,9 @@
     "uploader": "jawed",
     "duration": 19.0
   },
-  "analyzed_at": "2026-11-03T17:18:48.388517Z",
-  "probability": 0.675,
-  "verdict": "inconclusive",
+  "analyzed_at": "2026-12-04T17:37:23.147813Z",
+  "probability": 0.133,
+  "verdict": "likely_human",
   "signals": [
     {
       "name": "platform_label",
@@ -43,49 +43,80 @@
       "note": "No AI-related wording found. Absence is weak evidence: most AI videos say nothing."
     },
     {
+      "name": "fingerprint",
+      "label": "File fingerprint",
+      "available": true,
+      "llr": 0.0,
+      "evidence": [],
+      "note": "No generator or camera tags found; platforms usually strip them. File facts: 19.00 s, 15.00 fps, 320x240."
+    },
+    {
       "name": "visual",
       "label": "Visual analysis of keyframes",
       "available": true,
-      "llr": 0.729323130785193,
+      "llr": -1.2738444923576422,
       "evidence": [
         {
-          "text": "The elephant in the background exhibits a smooth, waxy texture consistent with AI generation. Its tusks and legs appear somewhat malformed and poorly integrated with the fence structure.",
-          "direction": "ai",
+          "text": "A imagem possui artefatos de compressão pesados e ruído natural de sensor, sem o aspecto 'aceso' ou polido típico de renderizações sintéticas de alta fidelidade.",
+          "direction": "human",
           "timestamp": 1.58,
           "frame": "frame_00.jpg"
         },
         {
-          "text": "A distinct, non-photorealistic object (resembling a bird or toy) hovering in the air behind the subject's head. The background elements, particularly the fence posts, appear to warp and change shape between frames compared to frame 0.",
-          "direction": "ai",
+          "text": "Há inconsistência lógica na composição do vídeo (painéis duplicados), mas o movimento do elefante e o corte de cabelo do jovem parecem naturais e sem 'fusões'.",
+          "direction": "neutral",
           "timestamp": 4.73,
           "frame": "frame_01.jpg"
         },
         {
-          "text": "The top of the subject's head appears 'mushy' and merges unnaturally with the cluttered background elements (fence/hay). The lighting on the face is inconsistent with the flat, overcast background.",
-          "direction": "ai",
+          "text": "A iluminação é plana e consistente entre os painéis, e não há distinção de bordas artificiais entre as roupas do sujeito e o fundo do zoológico.",
+          "direction": "human",
           "timestamp": 7.89,
           "frame": "frame_02.jpg"
         },
         {
-          "text": "The subject's hand is raised in a gesture but appears somewhat flattened and gestural rather than highly detailed. There is a strong horizontal seam artifact across the background where the rock wall meets the white area, which looks like a tiling or generation artifact.",
-          "direction": "ai",
+          "text": "A compressão extrema e a baixa resolução revelam ruído de sensor granular típico de câmeras antigas, sem a suavidade de geradores de vídeo.",
+          "direction": "human",
           "timestamp": 11.04,
           "frame": "frame_03.jpg"
         },
         {
-          "text": "The face has a smooth, 'waxy' texture typical of GAN-based generators. The background details of the metal bars and rock wall remain consistent with the previous frame despite the subject's movement, which is a good sign for realness, but the lighting on the face is quite flat.",
-          "direction": "ai",
+          "text": "As bordas ao redor do rosto e da camisa apresentam 'resíduos' de compressão de vídeo, indicando uso de codecs antigos.",
+          "direction": "human",
           "timestamp": 14.2,
           "frame": "frame_04.jpg"
         },
         {
-          "text": "The image quality here is very low with heavy compression or blurring, suggesting this might be a source video or the generator is struggling with detail. The hand in the foreground is partially cut off and has indistinct fingers.",
-          "direction": "neutral",
+          "text": "O elefante ao fundo permanece com forma e iluminação consistentes ao longo da sequência, sem as deformações comuns à IA.",
+          "direction": "human",
           "timestamp": 17.36,
           "frame": "frame_05.jpg"
         }
       ],
-      "note": "The video displays strong indicators of AI generation, including morphing background timelines, 'floating' objects, and impossible organic merging where the subject's hair blends into the background fence. The video exhibits classic 'waxy' skin textures and occasional structural blurring typical of AI video generation, but the background elements and general motion are coherent enough that it could also be a low-quality recording of a real person. (model: qwen/qwen3.8-27b)"
+      "note": "O vídeo apresenta características típicas de filmagens de baixo custo (baixa resolução e ruído de sensor) e ausência de artefatos anatômicos ou físicos impossíveis, sugerindo forte probabilidade de ser material autêntico. A imagem apresenta as características de uma gravação doméstica antiga, com forte comprimissão e ruído de sensor que servem como contraprova à síntese por IA. (model: qwen/qwen3.8-27b)"
+    },
+    {
+      "name": "frame_text",
+      "label": "Text and watermarks in the frames",
+      "available": true,
+      "llr": 0.0,
+      "evidence": [],
+      "note": "No generator watermark in the frames."
+    },
+    {
+      "name": "motion",
+      "label": "Motion consistency between nearby frames",
+      "available": true,
+      "llr": -0.6,
+      "evidence": [
+        {
+          "text": "Changes between nearby frames are explained by motion, as in a camera recording",
+          "direction": "human",
+          "timestamp": null,
+          "frame": null
+        }
+      ],
+      "note": "Experimental. Unexplained change in the worst regions: 0.40 (calibration split near 0.72)."
     }
   ],
   "frames": [

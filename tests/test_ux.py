@@ -59,7 +59,7 @@ def test_home_puts_the_check_first_in_plain_language(client, monkeypatch):
     page = client.get("/?lang=pt").text
     assert page.index("Esse vídeo foi feito com IA?") < page.index('id="video-url"') < page.index('class="example"') < page.index("<h2>Do link ao veredito")
     # the hero shows what a result looks like, with real clues, before anyone types
-    assert "Exemplo de resultado" in page and "84%" in page and "texto no relógio" in page
+    assert "Exemplo de resultado" in page and "96%" in page and "bordas do relógio" in page
     # no generated-site tells: no glow gradient, no emoji icons, no three-card row
     for tell in ("radial-gradient", "🔒", "🔎", "steps3", "pill-kicker"):
         assert tell not in page, tell

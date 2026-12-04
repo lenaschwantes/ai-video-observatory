@@ -59,7 +59,7 @@ KAGGLE_URL = os.environ.get(
     "https://www.kaggle.com/kernels/welcome?src=https://github.com/lenaschwantes/ai-video-observatory/blob/main/notebooks/analyze_on_kaggle.ipynb",
 )
 # The hero shows what a result looks like before anyone pastes a link: a real
-# analysis (a Veo 3 clip, 84%), summarized. The thumbnail is YouTube's own.
+# analysis (a Veo 3 clip, 96%), summarized. The thumbnail is YouTube's own.
 HERO_EXAMPLE = {
     # Taken from the stored report of this video (data/reports/youtube-weizh2jfsnw);
     # the clues paraphrase what the vision model actually wrote for those frames.
@@ -67,14 +67,14 @@ HERO_EXAMPLE = {
     "url": "https://www.youtube.com/watch?v=WeIzH2jFsNw",
     "thumb": "https://i.ytimg.com/vi/WeIzH2jFsNw/hqdefault.jpg",
     "frame": "frame_06.jpg",
-    "probability": 0.84,
+    "probability": 0.96,
     "verdict": "likely_ai",
     "title": {"pt": "Clipe feito com o Veo 3", "en": "Clip made with Veo 3"},
     "clues": [
-        ("ai", 21.5, {"pt": "O texto no relógio sai levemente amassado e os ponteiros parecem de plástico",
-                      "en": "The text on the clock is slightly squashed and the hands look like plastic"}),
-        ("ai", 25.0, {"pt": "O celular tem um brilho plástico, não de tinta de verdade",
-                      "en": "The phone has a plastic sheen rather than real paint"}),
+        ("ai", 21.5, {"pt": "As bordas do relógio se recortam do fundo de um jeito artificial",
+                      "en": "The clock's edges are cut out from the background in an artificial way"}),
+        ("ai", 25.0, {"pt": "O celular tem um brilho polido de render 3D, sem o ruído de uma câmera",
+                      "en": "The phone has a polished 3D-render sheen, without a camera's noise"}),
     ],
 }
 # Where the static site (GitHub Pages) sends people to check a video: a hosted

@@ -22,8 +22,8 @@
     "uploader": "Google Workspace",
     "duration": 32.0
   },
-  "analyzed_at": "2026-11-03T18:07:05.644809Z",
-  "probability": 0.84,
+  "analyzed_at": "2026-12-04T17:35:31.112357Z",
+  "probability": 0.964,
   "verdict": "likely_ai",
   "signals": [
     {
@@ -58,61 +58,116 @@
       "note": null
     },
     {
+      "name": "fingerprint",
+      "label": "File fingerprint",
+      "available": true,
+      "llr": 0.0,
+      "evidence": [],
+      "note": "No generator or camera tags found; platforms usually strip them. File facts: 32.00 s, 24.00 fps, 1280x720."
+    },
+    {
       "name": "visual",
       "label": "Visual analysis of keyframes",
       "available": true,
-      "llr": 0.8593808295514507,
+      "llr": 1.899036551979668,
       "evidence": [
         {
-          "text": "The top half is a landscape view of a frying pan spelling 'YUMMO' in butter, while the bottom half abruptly crops and shifts the view of the same scene, showing a fragment of the letters. This disjointed layout with two different camera angles of the 'same' scene in a single frame is a known generator error.",
+          "text": "Letras de manteiga derretendo com física de líquido inconsistente em uma panela de ferro.",
           "direction": "ai",
           "timestamp": 0.46,
           "frame": "frame_00.jpg"
         },
         {
-          "text": "Similar to the previous frame, this is split into a landscape view of a tree stump and a vertical view of the same stump. The perspective and vertical timeline of a single video clip do not match the disjointed spatial layout shown.",
+          "text": "Transição abrupta e ilógica de uma cozinha para uma cena externa com toco de árvore.",
           "direction": "ai",
           "timestamp": 3.23,
           "frame": "frame_01.jpg"
         },
         {
-          "text": "The frame displays a vertical shot of an aluminum-foil dinosaur next to a horizontal shot of the same dinosaur. The background object, a can of Whiskas 'i mini' cat food, is present in the top landscape frame but missing in the bottom vertical frame, indicating inconsistent scene context typical of AI generation.",
+          "text": "Aspiração de madeira ou ranhuras no toco com aspecto de artefato de geração irregular.",
+          "direction": "ai",
+          "timestamp": 3.23,
+          "frame": "frame_01.jpg"
+        },
+        {
+          "text": "Transição para uma cena de estúdio com um dinossauro de papel alumínio e unhas lilás.",
           "direction": "ai",
           "timestamp": 6.73,
           "frame": "frame_02.jpg"
         },
         {
-          "text": "The 'GEMINI' logo on the popcorn machine is sharp, detailed, and legible, even at the small scale in the full frame. The machine's glass reflects the dim theater lighting realistically, and the popcorn texture is natural and dense without individual kernels melting together.",
-          "direction": "human",
+          "text": "O texto da embalagem ao fundo está levemente distorcido e ilegível, típico de renderização IA.",
+          "direction": "ai",
+          "timestamp": 6.73,
+          "frame": "frame_02.jpg"
+        },
+        {
+          "text": "O logotipo 'GEMINI' apresenta bordas irregulares e o texto interno inferior do emblema está ilegível e distorcido.",
+          "direction": "ai",
           "timestamp": 10.25,
           "frame": "frame_03.jpg"
         },
         {
-          "text": "The cursive stencil 'gemini' on the car door is consistent in shape and legibility between the full and detail views. The wheel spokes and the contours of the car body are clean without 'melting' artifacts, and the palm trees in the background look distinct rather than smeared.",
-          "direction": "neutral",
+          "text": "O estilo grafite 'gemini' na carroceria tem acabamentos desiguais e a distorção óptica do vidro da janela é irrealista.",
+          "direction": "ai",
           "timestamp": 14.08,
           "frame": "frame_04.jpg"
         },
         {
-          "text": "Inflatable letter rafts spelling 'GEMINI' float in the water. In the detail view, the spacing and rendering of the last letters 'N I' appear slightly less crisp and more 'blob-like' compared to the clear letters 'G E M', which is a minor artifact sometimes seen in AI generation, though the water and waterfall physics are very realistic.",
-          "direction": "neutral",
+          "text": "Os flutuadores com letras na água parecem renderizados digitalmente, sem boia natural, sombras coerentes e micro-onclusões.",
+          "direction": "ai",
           "timestamp": 17.83,
           "frame": "frame_05.jpg"
         },
         {
-          "text": "Close-up of a clock face that exhibits slight text distortion ('GEMINI' is slightly squashed) and has a peculiarly smooth, plastic-like texture on the hands and metallic bezel, characteristic of AI rendering rather than a physical photograph. ",
+          "text": "A cena exibe nitidez incomum em ambos os planos (populares em primeiro plano e fundo desfocado), típica de difusão AI.",
+          "direction": "ai",
+          "timestamp": 10.25,
+          "frame": "frame_03.jpg"
+        },
+        {
+          "text": "O mostrador do relógio apresenta uma arestas inferiores e um fundo que recortam-se de forma artificial, típico de artefatos de composição de renderizador.",
           "direction": "ai",
           "timestamp": 21.48,
           "frame": "frame_06.jpg"
         },
         {
-          "text": "The transition from the clock in frame 6 to a red Nokia phone in frame 7 is a complete scene and object change. The phone itself has a high-gloss, plastic sheen rather than realistic paint, and the surface it sits on has smudge-like textures that look like a blurry AI interpretation of a wooden table or track. ",
+          "text": "As marcas na superfície metálica ao redor do telefone celular parecem sintetizadas, com um padrão repetitivo que falta a textura orgânica de riscas reais.",
+          "direction": "ai",
+          "timestamp": 25.04,
+          "frame": "frame_07.jpg"
+        },
+        {
+          "text": "O telefone celular exibe um brilho polido e 'suave' de aspecto de renderizador 3D, sem o micro-ruído de imagem ou reflexos nítidos de sensor.",
           "direction": "ai",
           "timestamp": 25.04,
           "frame": "frame_07.jpg"
         }
       ],
-      "note": "Each frame contains two distinct viewports of the same scene arranged vertically, which is a characteristic structural artifact of AI video generation where temporal frames are collaged or the camera path is entirely incoherent. The video shows strong physical consistency and legible text across distinct scenes, which suggests a real recording or high-quality live-action. Only the floating letters in the final frame show very slight rendering oddities, but the weight of evidence is toward a human source. The video displays a high likelihood of being AI-generated, characterized by a disjointed object morph or scene cut between frames, plastic-like material rendering on physical objects (clock, phone), and a lack of consistent environmental lighting. (model: qwen/qwen3.8-27b)"
+      "note": "O vídeo apresenta sequências de eventos completamente desconexas e mudanças de cenário impossíveis, além de artefatos de renderização em objetos e textos, indicando forte geração por IA. A sequência exibe clareza de renderização e defeitos finos recorrentes como texto deformado e superficialidade física nas texturas, característicos de modelos generativos. As imagens apresentam um aspecto de renderização digital (CGI) com superplano-detalhes 'waxy' e superfícies perfeitamente limpas, típicas de modelos de vídeo de IA, sem evidência de ruído de grão ou variações de lente de uma gravação real. (model: qwen/qwen3.8-27b)"
+    },
+    {
+      "name": "frame_text",
+      "label": "Text and watermarks in the frames",
+      "available": true,
+      "llr": 0.0,
+      "evidence": [],
+      "note": "No generator watermark in the frames."
+    },
+    {
+      "name": "motion",
+      "label": "Motion consistency between nearby frames",
+      "available": true,
+      "llr": 0.6,
+      "evidence": [
+        {
+          "text": "Parts of the picture change between two frames 0.1 s apart without moving there",
+          "direction": "ai",
+          "timestamp": 5.25,
+          "frame": "pair_00.jpg"
+        }
+      ],
+      "note": "Experimental. Unexplained change in the worst regions: 0.96 (calibration split near 0.72)."
     }
   ],
   "frames": [
@@ -155,6 +210,11 @@
       "index": 7,
       "timestamp": 25.04,
       "file": "frame_07.jpg"
+    },
+    {
+      "index": 900,
+      "timestamp": 5.25,
+      "file": "pair_00.jpg"
     }
   ],
   "method_version": "v0-heuristic",
