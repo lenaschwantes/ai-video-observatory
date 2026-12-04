@@ -37,20 +37,35 @@ class FetchError(RuntimeError):
 _cookie_copy: Path | None = None
 
 
-def cookies_file() -> str | None:
-    """A private, writable copy of the file in YTDLP_COOKIES, if it exists.
+def _cookie_lines(path: Path) -> list[str]:
+    """The cookie rows of a Netscape cookies.txt, without its comment header.
+    '#HttpOnly_' rows are cookies, not comments."""
+    rows = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    return [r for r in rows if r.strip() and (not r.startswith("#") or r.startswith("#HttpOnly_"))]
 
-    yt-dlp writes refreshed cookies back when a download ends, and on Cloud Run
-    the secret is mounted read-only; working on a copy keeps both happy and
-    never touches the original."""
+
+def cookies_file() -> str | None:
+    """A private, writable copy of the cookies in YTDLP_COOKIES, if any exist.
+
+    YTDLP_COOKIES holds one path, or several joined by os.pathsep (one per
+    platform, e.g. a YouTube and an Instagram secret); their rows are merged
+    into one file. yt-dlp writes refreshed cookies back when a download ends,
+    and on Cloud Run the secrets are mounted read-only; working on a copy keeps
+    both happy and never touches the originals."""
     global _cookie_copy
-    path = os.environ.get("YTDLP_COOKIES", "").strip()
-    if not path or not Path(path).is_file():
+    raw = os.environ.get("YTDLP_COOKIES", "")
+    paths = [Path(p.strip()) for p in raw.split(os.pathsep) if p.strip()]
+    paths = [p for p in paths if p.is_file()]
+    if not paths:
         return None
     if _cookie_copy is None or not _cookie_copy.exists():
         fd, tmp = tempfile.mkstemp(prefix="ytcookies-", suffix=".txt")
         os.close(fd)
-        shutil.copyfile(path, tmp)
+        if len(paths) == 1:
+            shutil.copyfile(paths[0], tmp)
+        else:
+            rows = [r for p in paths for r in _cookie_lines(p)]
+            Path(tmp).write_text("# Netscape HTTP Cookie File\n" + "\n".join(rows) + "\n", encoding="utf-8")
         os.chmod(tmp, 0o600)
         _cookie_copy = Path(tmp)
     return str(_cookie_copy)

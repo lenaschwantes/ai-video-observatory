@@ -13,7 +13,7 @@ AI-video detectors advertise 98%+ accuracy, but the numbers come from the vendor
 1. **An analyzer anyone can use.** Paste a YouTube, TikTok, Instagram or X link and get a probability, a verdict in plain language and the moments of the video behind it.
 2. **An open benchmark.** Commercial detectors and general vision models scored on the same labelled videos, Brazilian content included, with *real videos wrongly called AI* as the headline number. See [Benchmarks](#benchmarks).
 
-> Status: working and deployed. The labelled set is small (63 videos) and the signal weights are not yet fitted to it. Treat results as a triage aid, never as proof.
+> Status: working and deployed. First benchmark done: on 63 labelled videos, the vision signal flagged 9% of real videos as AI and caught 40% of AI ones ([results](#benchmarks)). The set is small and the signal weights are not yet fitted to it. Treat results as a triage aid, never as proof.
 
 ## What I built, and the decisions behind it
 
@@ -83,6 +83,17 @@ Before submitting, the form says which signals will run, so a missing key never 
 ## Benchmarks
 
 How well can each vision model tell AI video from real footage, looking only at the frames? [docs/benchmarks.md](docs/benchmarks.md) compares providers on a labelled set ([eval/dataset.csv](eval/dataset.csv)): AI clips whose uploader names the generator, and real videos uploaded before 2022. Every model sees the same cached keyframes and nothing else, and is scored on AUC, real videos wrongly flagged as AI, AI videos caught, calibration, speed and cost. The same table is on the site at `/benchmarks`.
+
+**First result (Groq, `qwen/qwen3.8-27b`, 63 videos, 0 failures, run on the free tier over twelve days):**
+
+| | Result | 95% interval |
+|---|---|---|
+| Real videos flagged as AI | **9%** (3 of 33) | 3%–24% |
+| AI videos caught (scored ≥ 75%) | 40% (12 of 30) | 25%–58% |
+| Left inconclusive | 37% | |
+| AUC | 0.75 | 0.63–0.87 |
+
+What it says: from the frames alone, a general vision model rarely accuses a real video, and when unsure it mostly says "can't tell" instead of guessing. That is why the analyzer does not rely on frames alone. On the Brazilian subset (23 videos) the AUC was 0.92 against 0.65 on the rest; the subset is too small to call that a difference, and it is the next thing worth testing. Resolution alone scores an AUC of 0.66, so part of any detector's edge here can come from AI videos being sharper than older real ones.
 
 ```bash
 pip install -e ".[detect,bench]"

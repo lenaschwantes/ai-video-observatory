@@ -104,6 +104,18 @@ def test_cookies_are_used_from_a_private_writable_copy(tmp_path, monkeypatch):
     assert fetch.cookies_file() is None
 
 
+def test_cookies_of_several_platforms_are_merged(tmp_path, monkeypatch):
+    import os
+    yt, ig = tmp_path / "yt.txt", tmp_path / "ig.txt"
+    yt.write_text("# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tSID\ta\n")
+    ig.write_text("# Netscape HTTP Cookie File\n# generated\n#HttpOnly_.instagram.com\tTRUE\t/\tTRUE\t0\tsessionid\tb\n")
+    monkeypatch.setenv("YTDLP_COOKIES", os.pathsep.join([str(yt), str(ig), str(tmp_path / "missing.txt")]))
+    monkeypatch.setattr(fetch, "_cookie_copy", None)
+    text = open(fetch.cookies_file()).read()
+    assert text.startswith("# Netscape HTTP Cookie File\n") and "# generated" not in text
+    assert ".youtube.com\tTRUE" in text and "#HttpOnly_.instagram.com" in text
+
+
 def test_youtube_bot_check_is_not_reported_as_a_login_wall():
     raw = "ERROR: [youtube] x: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies"
     assert web.friendly_error(fetch.friendly_error(raw), True).startswith("O YouTube bloqueou")

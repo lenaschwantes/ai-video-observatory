@@ -20,7 +20,10 @@
 param(
     [Parameter(Mandatory = $true)][string]$Project,
     [string]$Region = "us-central1",
-    [string]$Service = "ai-video-observatory"
+    [string]$Service = "ai-video-observatory",
+    # Site-wide analyses per day; 0 keeps the app's default (30). Lower it while
+    # a benchmark shares the same free vision quota.
+    [int]$LiveLimitPerDay = 0
 )
 $ErrorActionPreference = "Stop"
 
@@ -53,6 +56,8 @@ Step "letting Cloud Run read the groq-api-key secret (does it exist?)"
 # downloads from Google's servers. Mounted as a read-only file.
 $secrets = "GROQ_API_KEY=groq-api-key:latest"
 $envs = "TRUST_PROXY=1,PROXY_HOPS=1"
+if ($LiveLimitPerDay -gt 0) { $envs += ",LIVE_LIMIT_PER_DAY=$LiveLimitPerDay" }
+$cookiePaths = @()
 $ErrorActionPreference = "Continue"  # a missing secret writes to stderr; that is fine here
 gcloud secrets describe youtube-cookies --project $Project --format="value(name)" 2>$null | Out-Null
 $hasCookies = ($LASTEXITCODE -eq 0)
@@ -63,9 +68,27 @@ if ($hasCookies) {
         --role roles/secretmanager.secretAccessor | Out-Null
     Step "letting Cloud Run read the youtube-cookies secret"
     $secrets += ",/secrets/youtube/cookies.txt=youtube-cookies:latest"
-    $envs += ",YTDLP_COOKIES=/secrets/youtube/cookies.txt"
+    $cookiePaths += @("/secrets/youtube/cookies.txt")
     Write-Host "Using YouTube cookies from the youtube-cookies secret."
 }
+
+# Optional: cookies of a secondary Instagram account. Instagram sends anonymous
+# requests from cloud servers to its login page. Each secret needs its own folder.
+$ErrorActionPreference = "Continue"
+gcloud secrets describe instagram-cookies --project $Project --format="value(name)" 2>$null | Out-Null
+$hasIgCookies = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = "Stop"
+if ($hasIgCookies) {
+    gcloud secrets add-iam-policy-binding instagram-cookies --project $Project `
+        --member "serviceAccount:$number-compute@developer.gserviceaccount.com" `
+        --role roles/secretmanager.secretAccessor | Out-Null
+    Step "letting Cloud Run read the instagram-cookies secret"
+    $secrets += ",/secrets/instagram/cookies.txt=instagram-cookies:latest"
+    $cookiePaths += @("/secrets/instagram/cookies.txt")
+    Write-Host "Using Instagram cookies from the instagram-cookies secret."
+}
+# The container is Linux: several cookie files are joined with ':' (os.pathsep).
+if ($cookiePaths.Count -gt 0) { $envs += ",YTDLP_COOKIES=" + ($cookiePaths -join ":") }
 
 # Optional: YouTube Data API key, for the "platform AI label" signal.
 $ErrorActionPreference = "Continue"

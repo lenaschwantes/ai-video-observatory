@@ -1,0 +1,144 @@
+{
+  "generated_at": "2026-12-04T12:12:06.123134+00:00",
+  "dataset": {
+    "videos": 63,
+    "ai": 30,
+    "real": 33,
+    "br": 23
+  },
+  "thresholds": {
+    "likely_ai": 0.75,
+    "likely_human": 0.25
+  },
+  "models": [
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "attempted": 63,
+      "failures": 0,
+      "scores": {
+        "n": 63,
+        "auc": 0.747979797979798,
+        "brier": 0.20956413532532492,
+        "ece": 0.10399496191717002,
+        "recall_ai": 0.4,
+        "false_positive_rate": 0.09090909090909091,
+        "missed_as_human": 0.2,
+        "inconclusive_rate": 0.3650793650793651,
+        "accuracy_when_decided": 0.775,
+        "n_ai": 30,
+        "n_real": 33,
+        "false_positives": 3,
+        "false_positive_rate_ci": [
+          0.0314,
+          0.2357
+        ],
+        "recall_ai_ci": [
+          0.2459,
+          0.5768
+        ],
+        "auc_ci": [
+          0.6253,
+          0.8677
+        ],
+        "recall_at_zero_fpr": 0.2
+      },
+      "seconds_per_video": 11.2,
+      "tokens_per_video": 7983,
+      "cost_per_100_videos_usd": null,
+      "by_resolution": {
+        "high_res": {
+          "n": 56,
+          "auc": 0.7339743589743589,
+          "brier": 0.22353166669937413,
+          "ece": 0.13069063895646893,
+          "recall_ai": 0.4,
+          "false_positive_rate": 0.11538461538461539,
+          "missed_as_human": 0.2,
+          "inconclusive_rate": 0.375,
+          "accuracy_when_decided": 0.7428571428571429,
+          "n_ai": 30,
+          "n_real": 26,
+          "false_positives": 3,
+          "false_positive_rate_ci": [
+            0.04,
+            0.2898
+          ],
+          "recall_ai_ci": [
+            0.2459,
+            0.5768
+          ],
+          "auc_ci": [
+            0.5962,
+            0.859
+          ],
+          "recall_at_zero_fpr": 0.2
+        }
+      },
+      "by_region": {
+        "global": {
+          "n": 40,
+          "auc": 0.6525,
+          "brier": 0.2685004372426826,
+          "ece": 0.17212663802162914,
+          "recall_ai": 0.3,
+          "false_positive_rate": 0.15,
+          "missed_as_human": 0.25,
+          "inconclusive_rate": 0.4,
+          "accuracy_when_decided": 0.6666666666666666,
+          "n_ai": 20,
+          "n_real": 20,
+          "false_positives": 3,
+          "false_positive_rate_ci": [
+            0.0524,
+            0.3604
+          ],
+          "recall_ai_ci": [
+            0.1455,
+            0.519
+          ],
+          "auc_ci": [
+            0.4675,
+            0.825
+          ],
+          "recall_at_zero_fpr": 0.2
+        },
+        "br": {
+          "n": 23,
+          "auc": 0.9230769230769231,
+          "brier": 0.10706621894731169,
+          "ece": 0.14496962085349266,
+          "recall_ai": 0.6,
+          "false_positive_rate": 0.0,
+          "missed_as_human": 0.1,
+          "inconclusive_rate": 0.30434782608695654,
+          "accuracy_when_decided": 0.9375,
+          "n_ai": 10,
+          "n_real": 13,
+          "false_positives": 0,
+          "false_positive_rate_ci": [
+            0.0,
+            0.2281
+          ],
+          "recall_ai_ci": [
+            0.3127,
+            0.8318
+          ],
+          "auc_ci": [
+            0.7692,
+            1.0
+          ],
+          "recall_at_zero_fpr": 0.8
+        }
+      }
+    }
+  ],
+  "robustness": [],
+  "leakage": {
+    "height": {
+      "auc": 0.658,
+      "n": 63
+    },
+    "bitrate": null
+  }
+}
